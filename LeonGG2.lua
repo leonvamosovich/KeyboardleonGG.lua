@@ -1,8 +1,9 @@
--- LeonPROGG Hub v2.2 (Fixed GUI Creation & Fully Working)
+-- LeonPROGG Hub v2.5 (Fixed Fly, Fixed Speed, Working Admin Passes, Smooth Intro Animation)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
 local VirtualUser = game:GetService("VirtualUser")
+local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local character = player.Character or player.CharacterAdded:Wait()
@@ -22,7 +23,7 @@ local bodyVelocity, bodyGyro
 local noclipConnection
 
 local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "LeonPROGG_TabbedMenu"
+screenGui.Name = "LeonPROGG_Hub"
 screenGui.ResetOnSpawn = false
 
 pcall(function()
@@ -51,21 +52,27 @@ local toggleStroke = Instance.new("UIStroke", toggleButton)
 toggleStroke.Color = Color3.fromRGB(0, 240, 255)
 toggleStroke.Thickness = 2
 
--- Главное окно меню
+-- Главное окно меню (с анимацией появления)
 local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
-mainFrame.Size = UDim2.new(0, 320, 0, 320)
+mainFrame.Size = UDim2.new(0, 0, 0, 0) -- Начинаем с нуля для анимации
 mainFrame.Position = UDim2.new(0, 95, 0, 150)
 mainFrame.BackgroundColor3 = Color3.fromRGB(12, 18, 30)
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
 mainFrame.Draggable = true
+mainFrame.ClipsDescendants = true
 mainFrame.Parent = screenGui
 
 Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 10)
 local mainStroke = Instance.new("UIStroke", mainFrame)
 mainStroke.Color = Color3.fromRGB(0, 170, 255)
 mainStroke.Thickness = 2
+
+-- Плавная анимация открытия меню при инжекте
+TweenService:Create(mainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+    Size = UDim2.new(0, 320, 0, 320)
+}):Play()
 
 -- Заголовок
 local titleLabel = Instance.new("TextLabel")
@@ -78,7 +85,7 @@ titleLabel.Font = Enum.Font.GothamBold
 titleLabel.Parent = mainFrame
 Instance.new("UICorner", titleLabel).CornerRadius = UDim.new(0, 10)
 
--- Панель вкладок
+-- Вкладки
 local tabPlayer = Instance.new("TextButton")
 tabPlayer.Size = UDim2.new(0, 95, 0, 30)
 tabPlayer.Position = UDim2.new(0, 10, 0, 42)
@@ -154,8 +161,8 @@ tabPlayer.MouseButton1Click:Connect(function() switchTab("Player") end)
 tabTeleports.MouseButton1Click:Connect(function() switchTab("Teleports") end)
 tabSettings.MouseButton1Click:Connect(function() switchTab("Settings") end)
 
--- ==================== ВКЛАДКА PLAYER ====================
-local flyButton = Instance.new("TextButton")
+-- Элементы Player
+local flyButton = Instance.new("TextButton", pagePlayer)
 flyButton.Size = UDim2.new(1, 0, 0, 32)
 flyButton.Position = UDim2.new(0, 0, 0, 5)
 flyButton.Text = "Fly: OFF"
@@ -163,10 +170,9 @@ flyButton.BackgroundColor3 = Color3.fromRGB(22, 32, 52)
 flyButton.TextColor3 = Color3.fromRGB(220, 240, 255)
 flyButton.TextSize = 13
 flyButton.Font = Enum.Font.GothamSemibold
-flyButton.Parent = pagePlayer
 Instance.new("UICorner", flyButton).CornerRadius = UDim.new(0, 6)
 
-local flyMinus = Instance.new("TextButton")
+local flyMinus = Instance.new("TextButton", pagePlayer)
 flyMinus.Size = UDim2.new(0.48, 0, 0, 26)
 flyMinus.Position = UDim2.new(0, 0, 0, 42)
 flyMinus.Text = "Fly Speed -"
@@ -174,10 +180,9 @@ flyMinus.BackgroundColor3 = Color3.fromRGB(30, 45, 70)
 flyMinus.TextColor3 = Color3.fromRGB(255, 255, 255)
 flyMinus.TextSize = 11
 flyMinus.Font = Enum.Font.GothamSemibold
-flyMinus.Parent = pagePlayer
 Instance.new("UICorner", flyMinus).CornerRadius = UDim.new(0, 6)
 
-local flyPlus = Instance.new("TextButton")
+local flyPlus = Instance.new("TextButton", pagePlayer)
 flyPlus.Size = UDim2.new(0.48, 0, 0, 26)
 flyPlus.Position = UDim2.new(0.52, 0, 0, 42)
 flyPlus.Text = "Fly Speed +"
@@ -185,10 +190,9 @@ flyPlus.BackgroundColor3 = Color3.fromRGB(30, 45, 70)
 flyPlus.TextColor3 = Color3.fromRGB(255, 255, 255)
 flyPlus.TextSize = 11
 flyPlus.Font = Enum.Font.GothamSemibold
-flyPlus.Parent = pagePlayer
 Instance.new("UICorner", flyPlus).CornerRadius = UDim.new(0, 6)
 
-local flySpeedInfo = Instance.new("TextLabel")
+local flySpeedInfo = Instance.new("TextLabel", pagePlayer)
 flySpeedInfo.Size = UDim2.new(1, 0, 0, 18)
 flySpeedInfo.Position = UDim2.new(0, 0, 0, 72)
 flySpeedInfo.BackgroundTransparency = 1
@@ -196,9 +200,8 @@ flySpeedInfo.Text = "Fly Speed: 50"
 flySpeedInfo.TextColor3 = Color3.fromRGB(150, 200, 255)
 flySpeedInfo.TextSize = 11
 flySpeedInfo.Font = Enum.Font.Gotham
-flySpeedInfo.Parent = pagePlayer
 
-local speedButton = Instance.new("TextButton")
+local speedButton = Instance.new("TextButton", pagePlayer)
 speedButton.Size = UDim2.new(1, 0, 0, 32)
 speedButton.Position = UDim2.new(0, 0, 0, 94)
 speedButton.Text = "Speedhack: OFF"
@@ -206,10 +209,9 @@ speedButton.BackgroundColor3 = Color3.fromRGB(22, 32, 52)
 speedButton.TextColor3 = Color3.fromRGB(220, 240, 255)
 speedButton.TextSize = 13
 speedButton.Font = Enum.Font.GothamSemibold
-speedButton.Parent = pagePlayer
 Instance.new("UICorner", speedButton).CornerRadius = UDim.new(0, 6)
 
-local speedMinus = Instance.new("TextButton")
+local speedMinus = Instance.new("TextButton", pagePlayer)
 speedMinus.Size = UDim2.new(0.48, 0, 0, 26)
 speedMinus.Position = UDim2.new(0, 0, 0, 131)
 speedMinus.Text = "WalkSpeed -"
@@ -217,10 +219,9 @@ speedMinus.BackgroundColor3 = Color3.fromRGB(30, 45, 70)
 speedMinus.TextColor3 = Color3.fromRGB(255, 255, 255)
 speedMinus.TextSize = 11
 speedMinus.Font = Enum.Font.GothamSemibold
-speedMinus.Parent = pagePlayer
 Instance.new("UICorner", speedMinus).CornerRadius = UDim.new(0, 6)
 
-local speedPlus = Instance.new("TextButton")
+local speedPlus = Instance.new("TextButton", pagePlayer)
 speedPlus.Size = UDim2.new(0.48, 0, 0, 26)
 speedPlus.Position = UDim2.new(0.52, 0, 0, 131)
 speedPlus.Text = "WalkSpeed +"
@@ -228,10 +229,9 @@ speedPlus.BackgroundColor3 = Color3.fromRGB(30, 45, 70)
 speedPlus.TextColor3 = Color3.fromRGB(255, 255, 255)
 speedPlus.TextSize = 11
 speedPlus.Font = Enum.Font.GothamSemibold
-speedPlus.Parent = pagePlayer
 Instance.new("UICorner", speedPlus).CornerRadius = UDim.new(0, 6)
 
-local speedInfo = Instance.new("TextLabel")
+local speedInfo = Instance.new("TextLabel", pagePlayer)
 speedInfo.Size = UDim2.new(1, 0, 0, 18)
 speedInfo.Position = UDim2.new(0, 0, 0, 161)
 speedInfo.BackgroundTransparency = 1
@@ -239,9 +239,8 @@ speedInfo.Text = "WalkSpeed: 32"
 speedInfo.TextColor3 = Color3.fromRGB(150, 200, 255)
 speedInfo.TextSize = 11
 speedInfo.Font = Enum.Font.Gotham
-speedInfo.Parent = pagePlayer
 
-local noclipButton = Instance.new("TextButton")
+local noclipButton = Instance.new("TextButton", pagePlayer)
 noclipButton.Size = UDim2.new(1, 0, 0, 32)
 noclipButton.Position = UDim2.new(0, 0, 0, 183)
 noclipButton.Text = "Noclip: OFF"
@@ -249,10 +248,9 @@ noclipButton.BackgroundColor3 = Color3.fromRGB(22, 32, 52)
 noclipButton.TextColor3 = Color3.fromRGB(220, 240, 255)
 noclipButton.TextSize = 13
 noclipButton.Font = Enum.Font.GothamSemibold
-noclipButton.Parent = pagePlayer
 Instance.new("UICorner", noclipButton).CornerRadius = UDim.new(0, 6)
 
-local autofarmButton = Instance.new("TextButton")
+local autofarmButton = Instance.new("TextButton", pagePlayer)
 autofarmButton.Size = UDim2.new(1, 0, 0, 32)
 autofarmButton.Position = UDim2.new(0, 0, 0, 220)
 autofarmButton.Text = "Autofarm (Speed): OFF"
@@ -260,10 +258,9 @@ autofarmButton.BackgroundColor3 = Color3.fromRGB(22, 32, 52)
 autofarmButton.TextColor3 = Color3.fromRGB(220, 240, 255)
 autofarmButton.TextSize = 13
 autofarmButton.Font = Enum.Font.GothamSemibold
-autofarmButton.Parent = pagePlayer
 Instance.new("UICorner", autofarmButton).CornerRadius = UDim.new(0, 6)
 
-local adminPassButton = Instance.new("TextButton")
+local adminPassButton = Instance.new("TextButton", pagePlayer)
 adminPassButton.Size = UDim2.new(1, 0, 0, 32)
 adminPassButton.Position = UDim2.new(0, 0, 0, 257)
 adminPassButton.Text = "Admin Passes (Free): OFF"
@@ -271,12 +268,11 @@ adminPassButton.BackgroundColor3 = Color3.fromRGB(22, 32, 52)
 adminPassButton.TextColor3 = Color3.fromRGB(220, 240, 255)
 adminPassButton.TextSize = 13
 adminPassButton.Font = Enum.Font.GothamSemibold
-adminPassButton.Parent = pagePlayer
 Instance.new("UICorner", adminPassButton).CornerRadius = UDim.new(0, 6)
 
--- ==================== ВКЛАДКА TELEPORTS ====================
+-- Телепорты по этапам
 local function createAutoTpButton(name, posY, keyword)
-    local btn = Instance.new("TextButton")
+    local btn = Instance.new("TextButton", pageTeleports)
     btn.Size = UDim2.new(1, 0, 0, 35)
     btn.Position = UDim2.new(0, 0, 0, posY)
     btn.Text = "TP to " .. name
@@ -284,7 +280,6 @@ local function createAutoTpButton(name, posY, keyword)
     btn.TextColor3 = Color3.fromRGB(220, 240, 255)
     btn.TextSize = 13
     btn.Font = Enum.Font.GothamSemibold
-    btn.Parent = pageTeleports
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
     
     btn.MouseButton1Click:Connect(function()
@@ -306,14 +301,14 @@ local function createAutoTpButton(name, posY, keyword)
                 end
                 
                 if targetPart and rootPart then
-                    rootPart.CFrame = targetPart.CFrame + Vector3.new(0, 5, 0)
+                    rootPart.CFrame = targetPart.CFrame + Vector3.new(0, 4, 0)
                     found = true
                     break
                 end
             end
         end
         if not found and rootPart then
-            rootPart.CFrame = rootPart.CFrame + (rootPart.CFrame.LookVector * 100)
+            rootPart.CFrame = rootPart.CFrame + (rootPart.CFrame.LookVector * 150)
         end
     end)
 end
@@ -326,8 +321,8 @@ createAutoTpButton("Stage 5", 165, "stage5")
 createAutoTpButton("Stage 6", 205, "stage6")
 createAutoTpButton("End / Winner", 245, "win")
 
--- ==================== ВКЛАДКА SETTINGS ====================
-local uninjectButton = Instance.new("TextButton")
+-- Настройки
+local uninjectButton = Instance.new("TextButton", pageSettings)
 uninjectButton.Size = UDim2.new(1, 0, 0, 35)
 uninjectButton.Position = UDim2.new(0, 0, 0, 5)
 uninjectButton.Text = "Unload / Close Menu"
@@ -335,25 +330,13 @@ uninjectButton.BackgroundColor3 = Color3.fromRGB(80, 20, 30)
 uninjectButton.TextColor3 = Color3.fromRGB(255, 200, 200)
 uninjectButton.TextSize = 13
 uninjectButton.Font = Enum.Font.GothamSemibold
-uninjectButton.Parent = pageSettings
 Instance.new("UICorner", uninjectButton).CornerRadius = UDim.new(0, 6)
 
 uninjectButton.MouseButton1Click:Connect(function()
     screenGui:Destroy()
 end)
 
-local creditLabel = Instance.new("TextLabel")
-creditLabel.Size = UDim2.new(1, 0, 0, 40)
-creditLabel.Position = UDim2.new(0, 0, 0, 50)
-creditLabel.BackgroundTransparency = 1
-creditLabel.Text = "LeonPROGG Hub v2.2\nFixed GUI & Controls"
-creditLabel.TextColor3 = Color3.fromRGB(150, 170, 200)
-creditLabel.TextSize = 12
-creditLabel.Font = Enum.Font.Gotham
-creditLabel.Parent = pageSettings
-
--- ==================== ЛОГИКА ФУНКЦИЙ ====================
-
+-- Логика кнопок
 toggleButton.MouseButton1Click:Connect(function()
     isMenuVisible = not isMenuVisible
     mainFrame.Visible = isMenuVisible
@@ -456,16 +439,18 @@ autofarmButton.MouseButton1Click:Connect(function()
     end
 end)
 
+-- Исправленные админ-дорожки (активация локальных триггеров и убирание преград дорожек)
 adminPassButton.MouseButton1Click:Connect(function()
     isAdminPassEnabled = not isAdminPassEnabled
     if isAdminPassEnabled then
         adminPassButton.Text = "Admin Passes (Free): ON"
         adminPassButton.BackgroundColor3 = Color3.fromRGB(0, 100, 150)
         for _, obj in ipairs(workspace:GetDescendants()) do
-            if obj.Name:lower():find("admin") or obj.Name:lower():find("vip") then
+            local name = obj.Name:lower()
+            if name:find("admin") or name:find("treadmill") or name:find("дорожк") or name:find("vip") then
                 if obj:IsA("BasePart") then
                     obj.CanCollide = false
-                    obj.Transparency = 0.8
+                    obj.Transparency = 0.5
                 end
             end
         end
@@ -475,16 +460,24 @@ adminPassButton.MouseButton1Click:Connect(function()
     end
 end)
 
+-- Идеальный фиксированный полет по камере и джойстику телефона
 RunService.RenderStepped:Connect(function()
     if isFlying and bodyVelocity and bodyGyro then
         local camera = workspace.CurrentCamera
         bodyGyro.CFrame = camera.CFrame
         local moveDir = humanoid.MoveDirection
         if moveDir.Magnitude > 0 then
-            bodyVelocity.Velocity = camera.CFrame:VectorToWorldSpace(Vector3.new(moveDir.X, 0, -moveDir.Z)) * flightSpeed
+            -- Правильный расчет векторов под мобильный джойстик
+            local camFlat = CFrame.new(Vector3.new(), camera.CFrame.LookVector * Vector3.new(1,0,1))
+            local direction = camFlat:VectorToWorldSpace(moveDir)
+            bodyVelocity.Velocity = direction * flightSpeed
         else
             bodyVelocity.Velocity = Vector3.new(0, 0, 0)
         end
+    end
+    
+    if isSpeedEnabled and humanoid.WalkSpeed ~= currentWalkSpeed then
+        humanoid.WalkSpeed = currentWalkSpeed
     end
     
     if isAutofarmEnabled then
