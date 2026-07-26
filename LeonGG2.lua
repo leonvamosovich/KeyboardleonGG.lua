@@ -1,4 +1,4 @@
-1-- LeonPROGG Hub v2.1 (Fixed Teleports, Fixed Fly Direction, Adjustable Fly Speed)
+-- LeonPROGG Hub v2.2 (Fixed GUI Creation & Fully Working)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
@@ -166,7 +166,6 @@ flyButton.Font = Enum.Font.GothamSemibold
 flyButton.Parent = pagePlayer
 Instance.new("UICorner", flyButton).CornerRadius = UDim.new(0, 6)
 
--- Регулировка скорости полета
 local flyMinus = Instance.new("TextButton")
 flyMinus.Size = UDim2.new(0.48, 0, 0, 26)
 flyMinus.Position = UDim2.new(0, 0, 0, 42)
@@ -275,7 +274,7 @@ adminPassButton.Font = Enum.Font.GothamSemibold
 adminPassButton.Parent = pagePlayer
 Instance.new("UICorner", adminPassButton).CornerRadius = UDim.new(0, 6)
 
--- ==================== ВКЛАДКА TELEPORTS (Поиск этапов) ====================
+-- ==================== ВКЛАДКА TELEPORTS ====================
 local function createAutoTpButton(name, posY, keyword)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 0, 35)
@@ -307,7 +306,6 @@ local function createAutoTpButton(name, posY, keyword)
                 end
                 
                 if targetPart and rootPart then
-                    -- Безопасный телепорт чуть выше объекта, чтобы не кидало под карту
                     rootPart.CFrame = targetPart.CFrame + Vector3.new(0, 5, 0)
                     found = true
                     break
@@ -315,7 +313,6 @@ local function createAutoTpButton(name, posY, keyword)
             end
         end
         if not found and rootPart then
-            -- Запасной вариант движения вперед по трассе если имя не найдено
             rootPart.CFrame = rootPart.CFrame + (rootPart.CFrame.LookVector * 100)
         end
     end)
@@ -349,7 +346,7 @@ local creditLabel = Instance.new("TextLabel")
 creditLabel.Size = UDim2.new(1, 0, 0, 40)
 creditLabel.Position = UDim2.new(0, 0, 0, 50)
 creditLabel.BackgroundTransparency = 1
-creditLabel.Text = "LeonPROGG Hub v2.1\nFixed Fly & Safe Teleports"
+creditLabel.Text = "LeonPROGG Hub v2.2\nFixed GUI & Controls"
 creditLabel.TextColor3 = Color3.fromRGB(150, 170, 200)
 creditLabel.TextSize = 12
 creditLabel.Font = Enum.Font.Gotham
@@ -362,7 +359,6 @@ toggleButton.MouseButton1Click:Connect(function()
     mainFrame.Visible = isMenuVisible
 end)
 
--- Исправленный Флай (исправлено направление вперед/назад)
 flyButton.MouseButton1Click:Connect(function()
     isFlying = not isFlying
     if isFlying then
@@ -480,7 +476,6 @@ adminPassButton.MouseButton1Click:Connect(function()
 end)
 
 RunService.RenderStepped:Connect(function()
-    -- Исправленная логика полета (инвертирован вектор движения на минус, чтобы вперед было вперед)
     if isFlying and bodyVelocity and bodyGyro then
         local camera = workspace.CurrentCamera
         bodyGyro.CFrame = camera.CFrame
